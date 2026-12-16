@@ -1,23 +1,9 @@
-# Inventory integration
+# Inventory and deliveries
 
-Fadiol’s classes are in `src/main/java`. They use the default Java package and Java 17 or later. Esti’s model classes are still being developed. The following signatures are the proposed integration contract.
+`Inventory` owns the medicine list and delivery history. Register a medicine before recording its deliveries. The delivery must reference the same medicine object held by the inventory.
 
-| Class | Methods used |
-| --- | --- |
-| `Medicine` | `String getName()`, `List<Batch> getBatches()`, `void addBatch(Batch)`, `double getDailyDemand()`, `int getDaysUntilNextDelivery()` |
-| `Batch` | `Batch(String batchNumber, int quantity, LocalDate expirationDate)`, `String getBatchNumber()`, `int getQuantity()`, `LocalDate getExpirationDate()`, `void addQuantity(int)` |
-| `StockPolicy` | `public abstract boolean isLowStock(Medicine medicine)` |
+`Delivery` creates a unique ID by default. When restoring or retrying a delivery, use the constructor that accepts its original ID. The inventory rejects repeated IDs and future arrival dates. A matching batch number must have the same expiration date. A new batch is created when the number is not present.
 
-The standalone smoke test also expects `Medicine(String name, int minimumStock, double dailyDemand, int daysUntilNextDelivery)`. Confirm these signatures with Esti when combining the branches, or adapt the callers to the agreed model API.
+Expiration dates are usable through the stated day. `getAlerts` passes its supplied date to the stock policy. The demand policy considers when each batch expires and uses the earliest expiration first. Reports show both total and currently usable quantities.
 
-`Inventory.registerDelivery` requires the same `Medicine` instance that was added to the inventory. It combines matching batch numbers and checks their expiration dates. A delivery dated after its expiration is rejected. Expiration dates are usable through the stated day. Demand-based stock excludes expired batches and compares usable quantity with daily demand multiplied by days until the next delivery.
-
-`Inventory.getAlerts` accepts a date and warning window. The demand policy uses its own clock, which can be supplied for testing. Use the same date for both when testing. Reports include all recorded stock, including expired batches.
-
-Once the model classes are present, compile and run the smoke test from the repository root with Java 17 or later:
-
-```sh
-mkdir -p build/test-classes
-javac -d build/test-classes src/main/java/*.java src/test/java/*.java
-java -cp build/test-classes InventorySmokeTest
-```
+See the README for compilation and test commands.
