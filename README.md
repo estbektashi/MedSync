@@ -25,3 +25,13 @@ java -cp build/classes RegressionTest
 ```
 
 The tests use fixed dates where appropriate. Deliveries must have arrived by today, and a delivery ID can only be recorded once. Stock policies evaluate expiration on the requested date.
+
+## Graphical inventory table
+
+Run `Main.java` in VS Code with **Run Java** to open the MedSync window. The table shows medicine, batch, quantity, expiration and batch status. Use **Add medicine** and **Record delivery** to enter data, or **Load sample data** to try the table. Search and column sorting work in the window.
+
+To start the console version instead, run `java -cp build/classes Main --console` after compiling. On systems without a graphical display, Main uses the console automatically.
+
+The table data is held in memory for the current run.
+
+To check the table's rows, run `java -cp build/classes InventoryTableModelTest`.
