@@ -1,32 +1,41 @@
-import java.time.LocalDate; // Imports the date type used for delivery and expiration dates.
-import java.util.Objects; // Imports helpers for checking null values.
+import java.time.LocalDate;
+import java.util.Objects;
+import java.util.UUID;
 
 /** An incoming delivery of one medicine batch. */
-public final class Delivery { // Defines the Delivery class; final prevents subclassing.
-    private final LocalDate date; // Stores the date the delivery arrived.
-    private final Medicine medicine; // Stores the medicine being delivered.
-    private final String batchNumber; // Stores the batch number as text.
-    private final LocalDate expirationDate; // Stores the batch expiration date.
-    private final int quantity; // Stores the number of units delivered.
+public final class Delivery {
+    private final UUID id; // Identifies a delivery so it cannot be recorded twice.
+    private final LocalDate date; // Date the delivery arrived.
+    private final Medicine medicine; // Medicine being delivered.
+    private final String batchNumber; // Batch identifier within the medicine.
+    private final LocalDate expirationDate; // Last usable date for the batch.
+    private final int quantity; // Number of units received.
 
-    public Delivery(LocalDate date, Medicine medicine, String batchNumber, // Starts the constructor with the delivery date, medicine and batch number.
-                    LocalDate expirationDate, int quantity) { // Finishes the constructor parameters with expiration and quantity.
-        this.date = Objects.requireNonNull(date, "date"); // Rejects a null date and stores the date.
-        this.medicine = Objects.requireNonNull(medicine, "medicine"); // Rejects a null medicine and stores the medicine.
-        this.batchNumber = Objects.requireNonNull(batchNumber, "batchNumber").trim(); // Rejects a null batch number, trims spaces and stores it.
-        this.expirationDate = Objects.requireNonNull(expirationDate, "expirationDate"); // Rejects a null expiration date and stores it.
-        if (this.batchNumber.isEmpty() || quantity <= 0) { // Checks whether the batch number is empty or the quantity is zero or negative.
-            throw new IllegalArgumentException("Batch number and positive quantity are required"); // Throws an error if the batch number or quantity is invalid.
-        } // Ends the first validation block.
-        if (expirationDate.isBefore(date)) { // Checks whether the batch expires before the delivery date.
-            throw new IllegalArgumentException("Delivery cannot be dated after expiration"); // Rejects a delivery dated after its expiration.
-        } // Ends the expiration validation block.
-        this.quantity = quantity; // Stores the validated quantity.
-    } // Ends the constructor.
+    public Delivery(LocalDate date, Medicine medicine, String batchNumber,
+                    LocalDate expirationDate, int quantity) {
+        this(UUID.randomUUID(), date, medicine, batchNumber, expirationDate, quantity); // Creates a new ID.
+    }
 
-    public LocalDate getDate() { return date; } // Returns the delivery date.
-    public Medicine getMedicine() { return medicine; } // Returns the medicine.
-    public String getBatchNumber() { return batchNumber; } // Returns the batch number.
-    public LocalDate getExpirationDate() { return expirationDate; } // Returns the expiration date.
-    public int getQuantity() { return quantity; } // Returns the delivered quantity.
-} // Ends the Delivery class.
+    public Delivery(UUID id, LocalDate date, Medicine medicine, String batchNumber,
+                    LocalDate expirationDate, int quantity) {
+        this.id = Objects.requireNonNull(id, "id"); // Keep the ID for duplicate detection.
+        this.date = Objects.requireNonNull(date, "date"); // Reject a missing date.
+        this.medicine = Objects.requireNonNull(medicine, "medicine"); // Reject a missing medicine.
+        this.batchNumber = Objects.requireNonNull(batchNumber, "batchNumber").trim(); // Trim spaces.
+        this.expirationDate = Objects.requireNonNull(expirationDate, "expirationDate"); // Require expiry.
+        if (this.batchNumber.isEmpty() || quantity <= 0) {
+            throw new IllegalArgumentException("Batch number and positive quantity are required");
+        }
+        if (expirationDate.isBefore(date)) {
+            throw new IllegalArgumentException("Delivery cannot be dated after expiration");
+        }
+        this.quantity = quantity; // Store the validated quantity.
+    }
+
+    public UUID getId() { return id; } // Return the delivery ID.
+    public LocalDate getDate() { return date; } // Return the arrival date.
+    public Medicine getMedicine() { return medicine; } // Return the medicine.
+    public String getBatchNumber() { return batchNumber; } // Return the batch number.
+    public LocalDate getExpirationDate() { return expirationDate; } // Return the expiration date.
+    public int getQuantity() { return quantity; } // Return the delivered quantity.
+}
