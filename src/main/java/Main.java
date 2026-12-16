@@ -1,9 +1,12 @@
+import java.awt.GraphicsEnvironment;
 import java.time.DateTimeException;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
+import javax.swing.SwingUtilities;
 
-/** Console entry point for the MedSync inventory. */
+/** Starts the inventory table, or the console with --console. */
 public final class Main {
     private final Inventory inventory = new Inventory();
     private final Scanner input;
@@ -13,6 +16,10 @@ public final class Main {
     }
 
     public static void main(String[] args) {
+        if (!Arrays.asList(args).contains("--console") && !GraphicsEnvironment.isHeadless()) {
+            SwingUtilities.invokeLater(() -> new InventoryWindow(new Inventory()).setVisible(true));
+            return;
+        }
         try (Scanner input = new Scanner(System.in)) {
             new Main(input).run();
         }
