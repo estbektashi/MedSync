@@ -23,7 +23,7 @@ public class InventorySmokeTest {
         LocalDate today = LocalDate.of(2026, 1, 10);
         Clock clock = Clock.fixed(Instant.parse("2026-01-10T12:00:00Z"), ZoneOffset.UTC);
         Medicine medicine = new Medicine("Amoxicillin", 5, 3.0, 4);
-        Inventory inventory = new Inventory();
+        Inventory inventory = new Inventory(clock);
         inventory.addMedicine(medicine);
         rejects(() -> inventory.addMedicine(medicine));
         check(inventory.findMedicine(" amoxicillin ").orElseThrow() == medicine, "case-insensitive search");
